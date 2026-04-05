@@ -1,0 +1,405 @@
+/* ============================================================
+   Walkabout Scorecard — Marketing Site Stylesheet
+   ============================================================ */
+
+/* 1. Tokens
+   ------------------------------------------------------------ */
+:root {
+  --color-bg:           #F1F8E9;
+  --color-primary:      #2E7D32;
+  --color-primary-dark: #1B5E20;
+  --color-muted:        #6B9B6E;
+  --color-body:         #3D5E40;
+  --color-surface:      #FFFFFF;
+  --color-container:    #C8E6C9;
+  --color-outline:      #DCE9DC;
+
+  --font: system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+
+  --radius-sm:  8px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+
+  --shadow: 0 2px 14px rgba(46, 125, 50, 0.10);
+  --shadow-card: 0 1px 6px rgba(46, 125, 50, 0.08);
+}
+
+/* 2. Reset + Base
+   ------------------------------------------------------------ */
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  font-family: var(--font);
+  background: var(--color-bg);
+  color: var(--color-body);
+  margin: 0;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 {
+  color: var(--color-primary-dark);
+  line-height: 1.2;
+  margin-top: 0;
+}
+
+h1 { font-size: clamp(2rem, 5vw, 3rem); font-weight: 800; }
+h2 { font-size: clamp(1.4rem, 3vw, 2rem); font-weight: 700; }
+h3 { font-size: 1.05rem; font-weight: 600; color: var(--color-primary-dark); margin-bottom: 0.4rem; }
+
+p { margin-top: 0; }
+
+a { color: var(--color-primary); }
+a:hover { color: var(--color-primary-dark); }
+
+/* 3. Layout
+   ------------------------------------------------------------ */
+.container {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+
+.section {
+  padding: 5rem 0;
+}
+
+.section-label {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+  background: var(--color-container);
+  padding: 0.3rem 0.75rem;
+  border-radius: 99px;
+  margin-bottom: 1rem;
+}
+
+.section-header {
+  text-align: center;
+  max-width: 560px;
+  margin: 0 auto 3rem;
+}
+
+.section-header p {
+  color: var(--color-muted);
+  font-size: 1.05rem;
+  margin-top: 0.5rem;
+}
+
+/* 4. Nav
+   ------------------------------------------------------------ */
+.site-nav {
+  background: var(--color-primary-dark);
+  padding: 0 1.5rem;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 1px 8px rgba(0,0,0,0.2);
+}
+
+.nav-logo {
+  color: #fff;
+  font-weight: 700;
+  font-size: 1rem;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  letter-spacing: -0.01em;
+}
+
+.nav-logo:hover { color: #fff; }
+
+.nav-logo .logo-icon {
+  font-size: 1.3rem;
+  line-height: 1;
+}
+
+.nav-links {
+  display: flex;
+  gap: 1.5rem;
+  align-items: center;
+}
+
+.nav-links a {
+  color: rgba(255,255,255,0.8);
+  text-decoration: none;
+  font-size: 0.875rem;
+}
+
+.nav-links a:hover {
+  color: #fff;
+}
+
+/* 5. Footer
+   ------------------------------------------------------------ */
+.site-footer {
+  background: var(--color-primary-dark);
+  color: rgba(255,255,255,0.65);
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+  font-size: 0.85rem;
+  line-height: 1.8;
+}
+
+.site-footer a {
+  color: rgba(255,255,255,0.8);
+  text-decoration: underline;
+}
+
+.site-footer a:hover { color: #fff; }
+
+.footer-links {
+  display: flex;
+  justify-content: center;
+  gap: 1.5rem;
+  margin-top: 0.75rem;
+  flex-wrap: wrap;
+}
+
+/* 6. Hero
+   ------------------------------------------------------------ */
+.hero {
+  background: radial-gradient(ellipse at 50% 0%, #C8E6C9 0%, var(--color-bg) 70%);
+  padding: 6rem 0 5rem;
+  text-align: center;
+}
+
+.hero-eyebrow {
+  display: inline-block;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+  margin-bottom: 1.25rem;
+}
+
+.hero h1 {
+  margin-bottom: 1.25rem;
+  letter-spacing: -0.02em;
+}
+
+.hero-tagline {
+  font-size: 1.1rem;
+  color: var(--color-muted);
+  max-width: 520px;
+  margin: 0 auto 2.5rem;
+  line-height: 1.7;
+}
+
+/* 7. Store Badges
+   ------------------------------------------------------------ */
+.store-badges {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.badge-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  background: var(--color-primary-dark);
+  color: #fff;
+  padding: 0.75rem 1.25rem;
+  border-radius: var(--radius-sm);
+  cursor: default;
+  opacity: 0.6;
+  min-width: 160px;
+  border: 2px solid rgba(255,255,255,0.15);
+  user-select: none;
+}
+
+.badge-icon {
+  font-size: 1.6rem;
+  line-height: 1;
+}
+
+.badge-text {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  line-height: 1.2;
+}
+
+.badge-text small {
+  font-size: 0.65rem;
+  opacity: 0.8;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.badge-text strong {
+  font-size: 0.95rem;
+}
+
+.badge-soon {
+  display: block;
+  font-size: 0.65rem;
+  opacity: 0.7;
+  margin-top: 0.25rem;
+  letter-spacing: 0.04em;
+}
+
+/* 8. Feature Cards
+   ------------------------------------------------------------ */
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1.25rem;
+}
+
+.feature-card {
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+  padding: 1.75rem 1.5rem;
+  box-shadow: var(--shadow-card);
+  border: 1px solid var(--color-outline);
+}
+
+.feature-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-sm);
+  background: var(--color-container);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  margin-bottom: 1rem;
+}
+
+.feature-card p {
+  color: var(--color-muted);
+  font-size: 0.9rem;
+  margin: 0;
+  line-height: 1.6;
+}
+
+/* 9. How It Works
+   ------------------------------------------------------------ */
+.steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 2rem;
+  position: relative;
+}
+
+.step {
+  text-align: center;
+}
+
+.step-number {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: #fff;
+  font-weight: 800;
+  font-size: 1.1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 1rem;
+}
+
+.step h3 {
+  margin-bottom: 0.5rem;
+}
+
+.step p {
+  color: var(--color-muted);
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+/* 10. CTA Band
+   ------------------------------------------------------------ */
+.cta-band {
+  background: var(--color-container);
+  text-align: center;
+  padding: 5rem 0;
+}
+
+.cta-band h2 {
+  margin-bottom: 0.75rem;
+}
+
+.cta-band .cta-sub {
+  color: var(--color-muted);
+  margin-bottom: 2rem;
+  font-size: 1.05rem;
+}
+
+/* 11. Legal Doc
+   ------------------------------------------------------------ */
+.legal-doc {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 4rem 1.5rem 5rem;
+}
+
+.legal-doc h1 {
+  font-size: 1.8rem;
+  margin-bottom: 0.25rem;
+}
+
+.legal-doc .legal-meta {
+  color: var(--color-muted);
+  font-size: 0.875rem;
+  margin-bottom: 2.5rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--color-outline);
+}
+
+.legal-doc h2 {
+  font-size: 1.1rem;
+  margin-top: 2.5rem;
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--color-outline);
+  color: var(--color-primary-dark);
+}
+
+.legal-doc p, .legal-doc li {
+  font-size: 0.925rem;
+  color: var(--color-body);
+  line-height: 1.75;
+}
+
+.legal-doc ul {
+  padding-left: 1.5rem;
+  margin: 0.5rem 0 1rem;
+}
+
+.legal-doc li {
+  margin-bottom: 0.25rem;
+}
+
+.legal-contact {
+  background: var(--color-container);
+  border-radius: var(--radius-md);
+  padding: 1.25rem 1.5rem;
+  margin-top: 1rem;
+  font-size: 0.9rem;
+}
+
+/* 12. Media Queries
+   ------------------------------------------------------------ */
+@media (max-width: 600px) {
+  .section { padding: 3.5rem 0; }
+  .hero { padding: 4rem 0 3.5rem; }
+  .store-badges { flex-direction: column; align-items: center; }
+  .badge-btn { width: 100%; max-width: 240px; justify-content: center; }
+  .nav-links { gap: 1rem; }
+  .legal-doc { padding: 2.5rem 1.25rem 4rem; }
+}
