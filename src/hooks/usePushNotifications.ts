@@ -10,20 +10,6 @@ import { useAuth } from '../providers/AuthProvider';
 // Check if running in Expo Go
 const isExpoGo = Constants.appOwnership === 'expo';
 
-// Configure how notifications are handled when the app is in the foreground
-// Only set handler if not in Expo Go (to avoid errors)
-if (!isExpoGo) {
-  Notifications.setNotificationHandler({
-    handleNotification: async () => ({
-      shouldShowAlert: true,
-      shouldPlaySound: false,
-      shouldSetBadge: false,
-      shouldShowBanner: true,
-      shouldShowList: true,
-    }),
-  });
-}
-
 export function usePushNotifications() {
   const { user } = useAuth();
   const [expoPushToken, setExpoPushToken] = useState<string | null>(null);
@@ -39,6 +25,17 @@ export function usePushNotifications() {
       console.log('Push notifications not available in Expo Go. Use a development build to test.');
       return;
     }
+
+    // Set notification handler inside useEffect so native module is ready
+    Notifications.setNotificationHandler({
+      handleNotification: async () => ({
+        shouldShowAlert: true,
+        shouldPlaySound: false,
+        shouldSetBadge: false,
+        shouldShowBanner: true,
+        shouldShowList: true,
+      }),
+    });
 
     registerForPushNotificationsAsync().then(token => {
       if (token) {
