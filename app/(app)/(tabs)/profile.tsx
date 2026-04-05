@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { View, StyleSheet, ScrollView, Alert } from 'react-native';
 import { Text, Button, Avatar, Divider, List, Dialog, Portal, TextInput } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { router } from 'expo-router';
 import { useAuth } from '../../../src/providers/AuthProvider';
 import { usePlayerStats } from '../../../src/hooks/useLeaderboard';
 import { useBestScores } from '../../../src/hooks/useLeaderboard';
@@ -10,7 +11,7 @@ import { formatRelativeToPar } from '../../../src/utils/scoring';
 import { supabase } from '../../../src/lib/supabase';
 
 export default function ProfileTab() {
-  const { profile, signOut, refreshProfile, deleteAccount } = useAuth();
+  const { profile, signOut, refreshProfile, deleteAccount, isDemo } = useAuth();
   const { stats } = usePlayerStats();
   const { bestScores } = useBestScores();
   const [editVisible, setEditVisible] = useState(false);
@@ -49,15 +50,17 @@ export default function ProfileTab() {
             {profile?.display_name ?? profile?.username ?? ''}
           </Text>
           <Text variant="bodyMedium" style={styles.username}>@{profile?.username ?? ''}</Text>
-          <Button
-            mode="text"
-            compact
-            icon="pencil"
-            onPress={() => { setDisplayName(profile?.display_name ?? ''); setEditVisible(true); }}
-            textColor="#2E7D32"
-          >
-            Edit Name
-          </Button>
+          {!isDemo && (
+            <Button
+              mode="text"
+              compact
+              icon="pencil"
+              onPress={() => { setDisplayName(profile?.display_name ?? ''); setEditVisible(true); }}
+              textColor="#2E7D32"
+            >
+              Edit Name
+            </Button>
+          )}
         </View>
 
         <Divider style={styles.divider} />
@@ -91,27 +94,45 @@ export default function ProfileTab() {
 
         <Divider style={styles.divider} />
 
-        <Button
-          mode="outlined"
-          icon="logout"
-          onPress={signOut}
-          style={styles.signOutBtn}
-          textColor="#D32F2F"
-        >
-          Sign Out
-        </Button>
+        {isDemo ? (
+          <>
+            <Text variant="bodySmall" style={styles.demoNote}>
+              You're in demo mode. Sign up for a free account to save matches and track your stats.
+            </Text>
+            <Button
+              mode="contained"
+              icon="account-plus"
+              onPress={async () => { await signOut(); router.replace('/sign-up'); }}
+              style={styles.signOutBtn}
+            >
+              Exit Demo & Sign Up
+            </Button>
+          </>
+        ) : (
+          <>
+            <Button
+              mode="outlined"
+              icon="logout"
+              onPress={signOut}
+              style={styles.signOutBtn}
+              textColor="#D32F2F"
+            >
+              Sign Out
+            </Button>
 
-        <Divider style={styles.divider} />
+            <Divider style={styles.divider} />
 
-        <Button
-          mode="text"
-          icon="delete-forever"
-          onPress={() => setDeleteVisible(true)}
-          style={styles.deleteBtn}
-          textColor="#B71C1C"
-        >
-          Delete Account
-        </Button>
+            <Button
+              mode="text"
+              icon="delete-forever"
+              onPress={() => setDeleteVisible(true)}
+              style={styles.deleteBtn}
+              textColor="#B71C1C"
+            >
+              Delete Account
+            </Button>
+          </>
+        )}
       </ScrollView>
 
       {/* Edit name dialog */}
@@ -199,4 +220,5 @@ const styles = StyleSheet.create({
   listItem: { backgroundColor: '#FFFFFF', marginVertical: 2, borderRadius: 8 },
   signOutBtn: { marginTop: 8, borderColor: '#D32F2F' },
   deleteBtn: { marginTop: 8 },
+  demoNote: { color: '#6B9B6E', textAlign: 'center', marginBottom: 12, lineHeight: 18 },
 });

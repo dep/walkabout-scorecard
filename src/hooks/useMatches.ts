@@ -5,13 +5,19 @@ import { supabase } from '../lib/supabase';
 import { Match } from '../types';
 import { useAuth } from '../providers/AuthProvider';
 import { notifyFriendsOfNewMatch } from '../lib/notifications';
+import { DEMO_MATCHES } from '../data/demoData';
 
 export function useMatches(limit = 50) {
-  const { user } = useAuth();
+  const { user, isDemo } = useAuth();
   const [matches, setMatches] = useState<Match[]>([]);
   const [loading, setLoading] = useState(true);
 
   const fetchMatches = useCallback(async () => {
+    if (isDemo) {
+      setMatches(DEMO_MATCHES.slice(0, limit));
+      setLoading(false);
+      return;
+    }
     if (!user) return;
     setLoading(true);
 
@@ -70,7 +76,7 @@ export function useMatches(limit = 50) {
     }
     
     setLoading(false);
-  }, [user, limit]);
+  }, [user, isDemo, limit]);
 
   // Refresh on initial mount
   useEffect(() => { fetchMatches(); }, [fetchMatches]);

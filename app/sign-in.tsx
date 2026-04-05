@@ -6,7 +6,7 @@ import { useAuth } from '../src/providers/AuthProvider';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 export default function SignInScreen() {
-  const { signIn } = useAuth();
+  const { signIn, enterDemoMode } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -88,6 +88,22 @@ export default function SignInScreen() {
           </Button>
         </View>
 
+        <View style={styles.dividerRow}>
+          <View style={styles.dividerLine} />
+          <Text variant="bodySmall" style={styles.dividerText}>or</Text>
+          <View style={styles.dividerLine} />
+        </View>
+
+        <Button
+          mode="outlined"
+          onPress={enterDemoMode}
+          style={styles.demoButton}
+          contentStyle={styles.buttonContent}
+          textColor="#6B9B6E"
+        >
+          Try Demo
+        </Button>
+
         <View style={styles.footer}>
           <Text variant="bodyMedium" style={styles.footerText}>Don't have an account? </Text>
           <Link href="/sign-up" asChild>
@@ -109,6 +125,10 @@ const styles = StyleSheet.create({
   input: { backgroundColor: '#FFFFFF' },
   button: { marginTop: 8 },
   buttonContent: { paddingVertical: 6 },
+  demoButton: { marginTop: 4, borderColor: '#A5D6A7' },
+  dividerRow: { flexDirection: 'row', alignItems: 'center', marginTop: 16, marginBottom: 4, gap: 8 },
+  dividerLine: { flex: 1, height: 1, backgroundColor: '#C8E6C9' },
+  dividerText: { color: '#6B9B6E' },
   footer: { flexDirection: 'row', justifyContent: 'center', marginTop: 32, flexWrap: 'wrap' },
   footerText: { color: '#6B9B6E' },
   link: { color: '#2E7D32', fontWeight: '600' },

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "452577421096",
+    "project_id": "walkabout-scorecard",
+    "storage_bucket": "walkabout-scorecard.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:452577421096:android:5cb80d323dc8017c26521d",
+        "android_client_info": {
+          "package_name": "com.dnnypck.walkaboutscorecard"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCk53A1VJj6UJFE0tVxVD_oMBDxhSyZ7Pc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

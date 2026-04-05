@@ -3,14 +3,21 @@ import { supabase } from '../lib/supabase';
 import { Profile, Friendship } from '../types';
 import { useAuth } from '../providers/AuthProvider';
 import { notifyFriendRequest } from '../lib/notifications';
+import { DEMO_FRIENDS } from '../data/demoData';
 
 export function useFriends() {
-  const { user, profile } = useAuth();
+  const { user, profile, isDemo } = useAuth();
   const [friends, setFriends] = useState<Profile[]>([]);
   const [incoming, setIncoming] = useState<Friendship[]>([]);
   const [loading, setLoading] = useState(true);
 
   const fetchFriends = useCallback(async () => {
+    if (isDemo) {
+      setFriends(DEMO_FRIENDS);
+      setIncoming([]);
+      setLoading(false);
+      return;
+    }
     if (!user) return;
     setLoading(true);
 
@@ -35,7 +42,7 @@ export function useFriends() {
 
     setIncoming((pending ?? []) as Friendship[]);
     setLoading(false);
-  }, [user]);
+  }, [user, isDemo]);
 
   useEffect(() => { fetchFriends(); }, [fetchFriends]);
 

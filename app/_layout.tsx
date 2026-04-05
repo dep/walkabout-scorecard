@@ -10,7 +10,7 @@ import { theme } from '../src/constants/theme';
 
 // Inner component so it can use useAuth (which requires AuthProvider above it)
 function RootNavigator() {
-  const { session, isLoading } = useAuth();
+  const { session, isLoading, isDemo } = useAuth();
   const segments = useSegments();
 
   useEffect(() => {
@@ -18,13 +18,14 @@ function RootNavigator() {
 
     const inAuthGroup = segments[0] === '(app)';
     const inResetFlow = segments[0] === 'reset-password';
+    const isAuthed = !!session || isDemo;
 
-    if (session && !inAuthGroup && !inResetFlow) {
+    if (isAuthed && !inAuthGroup && !inResetFlow) {
       router.replace('/(app)/(tabs)');
-    } else if (!session && inAuthGroup) {
+    } else if (!isAuthed && inAuthGroup) {
       router.replace('/sign-in');
     }
-  }, [session, isLoading, segments]);
+  }, [session, isDemo, isLoading, segments]);
 
   if (isLoading) {
     return (

@@ -13,20 +13,33 @@ interface AuthContextType {
   user: User | null;
   profile: Profile | null;
   isLoading: boolean;
+  isDemo: boolean;
   signIn: (email: string, password: string) => Promise<string | null>;
   signUp: (email: string, password: string, username: string) => Promise<SignUpResult>;
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
   deleteAccount: () => Promise<string | null>;
+  enterDemoMode: () => void;
 }
 
 const AuthContext = createContext<AuthContextType | null>(null);
+
+const DEMO_PROFILE: Profile = {
+  id: 'demo',
+  username: 'demo',
+  display_name: 'Demo Player',
+  avatar_url: null,
+  push_token: null,
+  created_at: new Date().toISOString(),
+  updated_at: new Date().toISOString(),
+};
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isDemo, setIsDemo] = useState(false);
 
   async function fetchProfile(userId: string) {
     try {
@@ -119,7 +132,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }
 
+  function enterDemoMode() {
+    setIsDemo(true);
+    setProfile(DEMO_PROFILE);
+  }
+
   async function signOut() {
+    if (isDemo) {
+      setIsDemo(false);
+      setProfile(null);
+      return;
+    }
     try {
       await supabase.auth.signOut();
     } catch {
@@ -145,7 +168,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <AuthContext.Provider value={{ session, user, profile, isLoading, signIn, signUp, signOut, refreshProfile, deleteAccount }}>
+    <AuthContext.Provider value={{ session, user, profile, isLoading, isDemo, signIn, signUp, signOut, refreshProfile, deleteAccount, enterDemoMode }}>
       {children}
     </AuthContext.Provider>
   );
