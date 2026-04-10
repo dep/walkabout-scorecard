@@ -3,7 +3,7 @@ import { supabase } from '../lib/supabase';
 import { Profile, Friendship } from '../types';
 import { useAuth } from '../providers/AuthProvider';
 import { notifyFriendRequest } from '../lib/notifications';
-import { DEMO_FRIENDS } from '../data/demoData';
+import { DEMO_FRIENDS, DEMO_SEARCHABLE_USERS } from '../data/demoData';
 
 export function useFriends() {
   const { user, profile, isDemo } = useAuth();
@@ -88,6 +88,13 @@ export function useFriends() {
 
   async function searchUsers(query: string): Promise<Profile[]> {
     if (query.length < 2) return [];
+    if (isDemo) {
+      const q = query.toLowerCase();
+      return DEMO_SEARCHABLE_USERS.filter(u =>
+        u.username.toLowerCase().includes(q) ||
+        (u.display_name?.toLowerCase().includes(q) ?? false)
+      );
+    }
     const { data } = await supabase
       .from('profiles')
       .select('*')

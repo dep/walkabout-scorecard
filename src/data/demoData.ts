@@ -207,6 +207,17 @@ export const DEMO_BEST_SCORES: BestScore[] = [
 
 export const DEMO_FRIENDS: Profile[] = [alice, bob];
 
+export const DEMO_SEARCHABLE_USERS: Profile[] = [
+  { id: 'demo-user-3', username: 'charlie_chips', display_name: 'Charlie', avatar_url: null, push_token: null, created_at: '2024-03-01T00:00:00Z', updated_at: '2024-03-01T00:00:00Z' },
+  { id: 'demo-user-4', username: 'diana_drives', display_name: 'Diana', avatar_url: null, push_token: null, created_at: '2024-03-05T00:00:00Z', updated_at: '2024-03-05T00:00:00Z' },
+  { id: 'demo-user-5', username: 'eagle_eddie', display_name: 'Eddie', avatar_url: null, push_token: null, created_at: '2024-03-10T00:00:00Z', updated_at: '2024-03-10T00:00:00Z' },
+  { id: 'demo-user-6', username: 'fairway_fiona', display_name: 'Fiona', avatar_url: null, push_token: null, created_at: '2024-03-15T00:00:00Z', updated_at: '2024-03-15T00:00:00Z' },
+  { id: 'demo-user-7', username: 'green_greg', display_name: 'Greg', avatar_url: null, push_token: null, created_at: '2024-04-01T00:00:00Z', updated_at: '2024-04-01T00:00:00Z' },
+  { id: 'demo-user-8', username: 'hole_in_one_hannah', display_name: 'Hannah', avatar_url: null, push_token: null, created_at: '2024-04-05T00:00:00Z', updated_at: '2024-04-05T00:00:00Z' },
+  { id: 'demo-user-9', username: 'iron_ivan', display_name: 'Ivan', avatar_url: null, push_token: null, created_at: '2024-04-10T00:00:00Z', updated_at: '2024-04-10T00:00:00Z' },
+  { id: 'demo-user-10', username: 'junior_jake', display_name: 'Jake', avatar_url: null, push_token: null, created_at: '2024-04-15T00:00:00Z', updated_at: '2024-04-15T00:00:00Z' },
+];
+
 export const DEMO_FRIENDSHIPS: Friendship[] = [
   {
     id: 'demo-fs-1',

@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useCallback, useEffect } from 'react';
-import { ScrollView, StyleSheet, View, TouchableOpacity, TextInput as RNTextInput, KeyboardAvoidingView, Platform } from 'react-native';
+import { ScrollView, StyleSheet, View, TouchableOpacity, TextInput as RNTextInput, KeyboardAvoidingView, Platform, useWindowDimensions } from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { Text, Button, Snackbar } from 'react-native-paper';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -52,6 +52,16 @@ export default function ScoreEntryScreen() {
     if (!profile) return [];
     return [profile, ...(isSolo ? [] : players)];
   }, [profile, players, isSolo]);
+
+  // Calculate player column width: expand to fill screen when few players
+  const { width: screenWidth } = useWindowDimensions();
+  const playerW = useMemo(() => {
+    const count = allPlayers.length;
+    if (count === 0) return PLAYER_W;
+    const available = screenWidth - HOLE_W - PAR_W;
+    const perPlayer = Math.floor(available / count);
+    return Math.max(PLAYER_W, perPlayer);
+  }, [allPlayers.length, screenWidth]);
 
   // Initialize scores: each player starts at par for each hole
   const [scores, setScores] = useState<HoleScores>(() => {
@@ -391,7 +401,7 @@ export default function ScoreEntryScreen() {
               <View style={styles.holeCell}><Text style={styles.headerText}>Hole</Text></View>
               <View style={styles.parCell}><Text style={styles.headerText}>Par</Text></View>
               {allPlayers.map(p => (
-                <View key={p.id} style={styles.playerCell}>
+                <View key={p.id} style={{ width: playerW, alignItems: 'center' }}>
                   <Text style={styles.headerText} numberOfLines={1}>
                     {p.id === user.id ? 'Me' : (p.display_name ?? p.username)}
                   </Text>
@@ -409,7 +419,7 @@ export default function ScoreEntryScreen() {
                   <Text style={styles.parNum}>{holePars[i]}</Text>
                 </View>
                 {allPlayers.map(p => (
-                  <View key={p.id} style={styles.playerCell}>
+                  <View key={p.id} style={{ width: playerW, alignItems: 'center' }}>
                     <StrokeInput
                       value={scores[p.id]?.[i] ?? holePars[i]}
                       onChange={n => updateScore(p.id, i, n)}
@@ -427,7 +437,7 @@ export default function ScoreEntryScreen() {
               {allPlayers.map(p => {
                 const front9 = (scores[p.id] ?? []).slice(0, 9).reduce((a, b) => a + b, 0);
                 return (
-                  <View key={p.id} style={styles.playerCell}>
+                  <View key={p.id} style={{ width: playerW, alignItems: 'center' }}>
                     <Text style={styles.subtotalScore}>{front9}</Text>
                   </View>
                 );
@@ -444,7 +454,7 @@ export default function ScoreEntryScreen() {
                   <Text style={styles.parNum}>{holePars[i]}</Text>
                 </View>
                 {allPlayers.map(p => (
-                  <View key={p.id} style={styles.playerCell}>
+                  <View key={p.id} style={{ width: playerW, alignItems: 'center' }}>
                     <StrokeInput
                       value={scores[p.id]?.[i] ?? holePars[i]}
                       onChange={n => updateScore(p.id, i, n)}
@@ -462,7 +472,7 @@ export default function ScoreEntryScreen() {
               {allPlayers.map(p => {
                 const back9 = (scores[p.id] ?? []).slice(9).reduce((a, b) => a + b, 0);
                 return (
-                  <View key={p.id} style={styles.playerCell}>
+                  <View key={p.id} style={{ width: playerW, alignItems: 'center' }}>
                     <Text style={styles.subtotalScore}>{back9}</Text>
                   </View>
                 );
@@ -474,7 +484,7 @@ export default function ScoreEntryScreen() {
               <View style={styles.holeCell}><Text style={styles.totalLabel}>Total</Text></View>
               <View style={styles.parCell}><Text style={styles.totalPar}>{course.total_par}</Text></View>
               {allPlayers.map(p => (
-                <View key={p.id} style={styles.playerCell}>
+                <View key={p.id} style={{ width: playerW, alignItems: 'center' }}>
                   <Text style={styles.totalScore}>{totals[p.id]}</Text>
                   <Text style={[styles.relScore, { color: relatives[p.id] <= 0 ? '#2E7D32' : '#D32F2F' }]}>
                     {formatRelativeToPar(relatives[p.id])}
@@ -541,21 +551,19 @@ const styles = StyleSheet.create({
 
   holeCell: { width: HOLE_W, alignItems: 'center' },
   parCell: { width: PAR_W, alignItems: 'center' },
-  playerCell: { width: PLAYER_W, alignItems: 'center' },
-
   holeNum: { fontSize: 13, fontWeight: '500', color: '#212121' },
   parNum: { fontSize: 13, color: '#6B9B6E' },
 
   subtotalRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 8, backgroundColor: '#DCE9DC' },
   subtotalLabel: { width: HOLE_W, textAlign: 'center', fontWeight: '700', color: '#1B5E20', fontSize: 12 },
   subtotalPar: { width: PAR_W, textAlign: 'center', color: '#3D5E40', fontSize: 12, fontWeight: '600' },
-  subtotalScore: { width: PLAYER_W, textAlign: 'center', fontWeight: '600', color: '#1B5E20', fontSize: 13 },
+  subtotalScore: { textAlign: 'center', fontWeight: '600', color: '#1B5E20', fontSize: 13 },
 
   totalRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10, backgroundColor: '#1B5E20' },
   totalLabel: { width: HOLE_W, textAlign: 'center', fontWeight: '700', color: '#FFFFFF', fontSize: 13 },
   totalPar: { width: PAR_W, textAlign: 'center', color: '#A5D6A7', fontSize: 13, fontWeight: '600' },
-  totalScore: { width: PLAYER_W, textAlign: 'center', fontWeight: '700', color: '#FFFFFF', fontSize: 15 },
-  relScore: { width: PLAYER_W, textAlign: 'center', fontSize: 11, fontWeight: '600' },
+  totalScore: { textAlign: 'center', fontWeight: '700', color: '#FFFFFF', fontSize: 15 },
+  relScore: { textAlign: 'center', fontSize: 11, fontWeight: '600' },
 
   strokeInput: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   stepBtn: { width: 24, height: 24, borderRadius: 12, backgroundColor: '#E8F5E9', justifyContent: 'center', alignItems: 'center' },
