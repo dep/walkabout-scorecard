@@ -5,7 +5,7 @@ import { supabase } from '../lib/supabase';
 import { Match } from '../types';
 import { useAuth } from '../providers/AuthProvider';
 import { notifyFriendsOfNewMatch } from '../lib/notifications';
-import { DEMO_MATCHES } from '../data/demoData';
+import { DEMO_MATCHES, DEMO_USER_ID } from '../data/demoData';
 
 export function useMatches(limit = 50) {
   const { user, isDemo } = useAuth();
@@ -92,6 +92,10 @@ export function useMatches(limit = 50) {
 }
 
 export async function getMatch(matchId: string): Promise<Match | null> {
+  // Return demo data without hitting Supabase
+  if (matchId.startsWith('demo-')) {
+    return DEMO_MATCHES.find(m => m.id === matchId) ?? null;
+  }
   const { data } = await supabase
     .from('matches')
     .select(`

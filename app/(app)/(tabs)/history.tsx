@@ -26,7 +26,8 @@ const FILTER_CONFIG: Record<Filter, { label: string; icon: string; color: string
 };
 
 export default function HistoryTab() {
-  const { user } = useAuth();
+  const { user, profile, isDemo } = useAuth();
+  const currentUserId = profile?.id ?? user?.id;
   const { matches, loading, refetch } = useMatches();
   const params = useLocalSearchParams<{ filter?: string }>();
   const [filter, setFilter] = useState<Filter>('all');
@@ -49,7 +50,7 @@ export default function HistoryTab() {
   );
 
   const filtered = useMemo(() => {
-    if (!user) return [];
+    if (!user && !isDemo) return [];
     let list = matches.filter(m => !deletingIds.has(m.id));
 
     // Apply filter type
@@ -60,7 +61,7 @@ export default function HistoryTab() {
     } else if (filter === 'wins') {
       list = list.filter(m => {
         if ((m.participants?.length ?? 0) === 1) return false; // Solo matches don't count
-        const myParticipant = m.participants?.find(p => p.player_id === user.id);
+        const myParticipant = m.participants?.find(p => p.player_id === currentUserId);
         if (!myParticipant?.is_winner) return false;
         // Must be sole winner (not a tie)
         const winnerCount = m.participants?.filter(p => p.is_winner).length ?? 0;
@@ -69,7 +70,7 @@ export default function HistoryTab() {
     } else if (filter === 'ties') {
       list = list.filter(m => {
         if ((m.participants?.length ?? 0) === 1) return false;
-        const myParticipant = m.participants?.find(p => p.player_id === user.id);
+        const myParticipant = m.participants?.find(p => p.player_id === currentUserId);
         if (!myParticipant?.is_winner) return false;
         // Must have multiple winners
         const winnerCount = m.participants?.filter(p => p.is_winner).length ?? 0;
@@ -78,7 +79,7 @@ export default function HistoryTab() {
     } else if (filter === 'losses') {
       list = list.filter(m => {
         if ((m.participants?.length ?? 0) === 1) return false;
-        const myParticipant = m.participants?.find(p => p.player_id === user.id);
+        const myParticipant = m.participants?.find(p => p.player_id === currentUserId);
         return myParticipant && !myParticipant.is_winner;
       });
     }
@@ -88,7 +89,7 @@ export default function HistoryTab() {
       list = list.filter(m => m.course?.name.toLowerCase().includes(q));
     }
     return list;
-  }, [matches, filter, search, deletingIds, user]);
+  }, [matches, filter, search, deletingIds, currentUserId]);
 
   function handleDelete(item: Match) {
     swipeableRefs.current.get(item.id)?.close();
@@ -126,6 +127,15 @@ export default function HistoryTab() {
   }
 
   function renderMatch({ item }: { item: Match }) {
+    if (isDemo) {
+      return (
+        <MatchCard
+          match={item}
+          currentUserId={currentUserId ?? ''}
+          onPress={() => router.push(`/(app)/match/${item.id}`)}
+        />
+      );
+    }
     return (
       <Swipeable
         ref={ref => {
@@ -138,7 +148,7 @@ export default function HistoryTab() {
       >
         <MatchCard
           match={item}
-          currentUserId={user?.id ?? ''}
+          currentUserId={currentUserId ?? ''}
           onPress={() => router.push(`/(app)/match/${item.id}`)}
         />
       </Swipeable>

@@ -1,4 +1,4 @@
-import { Match, Profile, Friendship, BestScore } from '../types';
+import { Match, Profile, Friendship, BestScore, HoleScore } from '../types';
 
 export const DEMO_USER_ID = 'demo';
 
@@ -50,6 +50,33 @@ const demoCourse2 = {
   created_at: '2024-01-01T00:00:00Z',
 };
 
+// Generate hole scores for a participant given their total and the course hole pars
+function makeHoleScores(participantId: string, holePars: number[], total: number): HoleScore[] {
+  // Distribute total across holes proportionally to par, then adjust to hit exact total
+  const base = holePars.map(p => p);
+  let baseTotal = base.reduce((a, b) => a + b, 0);
+  let diff = total - baseTotal;
+  // Spread the difference across holes (add/subtract 1 at a time)
+  let i = 0;
+  while (diff !== 0) {
+    const delta = diff > 0 ? 1 : -1;
+    const next = base[i % 18] + delta;
+    if (next >= 1) {
+      base[i % 18] = next;
+      diff -= delta;
+    }
+    i++;
+  }
+  return base.map((strokes, idx) => ({
+    id: `${participantId}-h${idx + 1}`,
+    match_participant_id: participantId,
+    hole_number: idx + 1,
+    strokes,
+    par: holePars[idx],
+    created_at: '',
+  }));
+}
+
 export const DEMO_MATCHES: Match[] = [
   {
     id: 'demo-match-1',
@@ -72,6 +99,7 @@ export const DEMO_MATCHES: Match[] = [
         is_winner: true,
         created_at: '',
         player: demoPlayer,
+        hole_scores: makeHoleScores('demo-p1-1', demoCourse1.hole_pars, 33),
       },
       {
         id: 'demo-p1-2',
@@ -82,6 +110,7 @@ export const DEMO_MATCHES: Match[] = [
         is_winner: false,
         created_at: '',
         player: alice,
+        hole_scores: makeHoleScores('demo-p1-2', demoCourse1.hole_pars, 37),
       },
     ],
   },
@@ -106,6 +135,7 @@ export const DEMO_MATCHES: Match[] = [
         is_winner: false,
         created_at: '',
         player: demoPlayer,
+        hole_scores: makeHoleScores('demo-p2-1', demoCourse2.hole_pars, 58),
       },
       {
         id: 'demo-p2-2',
@@ -116,6 +146,7 @@ export const DEMO_MATCHES: Match[] = [
         is_winner: true,
         created_at: '',
         player: bob,
+        hole_scores: makeHoleScores('demo-p2-2', demoCourse2.hole_pars, 55),
       },
     ],
   },
@@ -140,6 +171,7 @@ export const DEMO_MATCHES: Match[] = [
         is_winner: true,
         created_at: '',
         player: demoPlayer,
+        hole_scores: [],
       },
       {
         id: 'demo-p3-2',
@@ -150,6 +182,7 @@ export const DEMO_MATCHES: Match[] = [
         is_winner: true,
         created_at: '',
         player: alice,
+        hole_scores: [],
       },
     ],
   },
@@ -174,6 +207,7 @@ export const DEMO_MATCHES: Match[] = [
         is_winner: true,
         created_at: '',
         player: demoPlayer,
+        hole_scores: makeHoleScores('demo-p4-1', demoCourse2.hole_pars, 52),
       },
     ],
   },

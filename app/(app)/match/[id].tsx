@@ -11,7 +11,9 @@ import { formatRelativeToPar, getScoreColor } from '../../../src/utils/scoring';
 
 export default function MatchDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { user } = useAuth();
+  const { user, profile, isDemo } = useAuth();
+  const isDemoMatch = isDemo || (typeof id === 'string' && id.startsWith('demo-'));
+  const currentUserId = profile?.id ?? user?.id;
   const [match, setMatch] = useState<Match | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -41,7 +43,7 @@ export default function MatchDetailScreen() {
   const holePars = match.course?.hole_pars ?? Array(18).fill(3);
 
   function renderParticipant(p: MatchParticipant) {
-    const isMe = p.player_id === user?.id;
+    const isMe = p.player_id === currentUserId;
     const name = isMe ? 'Me' : (p.player?.display_name ?? p.player?.username ?? '?');
 
     return (
@@ -96,13 +98,15 @@ export default function MatchDetailScreen() {
             {match.course?.difficulty === 'hard' ? 'Hard' : 'Easy'} · Par {match.course?.total_par} · {formatDate(match.played_at)}
           </Text>
           
-          {/* Edit Button */}
-          <TouchableOpacity 
-            style={styles.editButton}
-            onPress={() => router.push(`/(app)/match/score-entry?matchId=${match.id}`)}
-          >
-            <Text style={styles.editButtonText}>Edit Match</Text>
-          </TouchableOpacity>
+          {/* Edit Button - hidden in demo mode */}
+          {!isDemoMatch && (
+            <TouchableOpacity
+              style={styles.editButton}
+              onPress={() => router.push(`/(app)/match/score-entry?matchId=${match.id}`)}
+            >
+              <Text style={styles.editButtonText}>Edit Match</Text>
+            </TouchableOpacity>
+          )}
         </View>
 
         <Divider style={styles.divider} />

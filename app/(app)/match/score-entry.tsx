@@ -39,7 +39,7 @@ function StrokeInput({ value, onChange, par }: { value: number; onChange: (n: nu
 }
 
 export default function ScoreEntryScreen() {
-  const { user, profile } = useAuth();
+  const { user, profile, isDemo } = useAuth();
   const { course, players, isSolo, scoringMode, reset, setCourse, setPlayers, setScoringMode } = useMatchStore();
   const { matchId } = useLocalSearchParams<{ matchId?: string }>();
   const isEditMode = !!matchId;
@@ -113,7 +113,7 @@ export default function ScoreEntryScreen() {
   }, [scores, allPlayers, holePars]);
 
   async function handleSave() {
-    if (!course || !user) return;
+    if (!course || !user || !profile || isDemo) return;
 
     // Quick mode validation
     if (scoringMode === 'quick') {
@@ -176,7 +176,7 @@ export default function ScoreEntryScreen() {
     } else {
       error = await saveMatch(
         course.id,
-        user.id,
+        profile.id,
         allPlayers.map(p => p.id),
         holeScoresByPlayer,
         playerTotals,
@@ -203,10 +203,10 @@ export default function ScoreEntryScreen() {
   }
 
   useEffect(() => {
-    if (!course || !profile || !user) {
+    if (!course || !profile || (!user && !isDemo)) {
       router.back();
     }
-  }, [course, profile, user]);
+  }, [course, profile, user, isDemo]);
 
   // Load existing match data when in edit mode
   useEffect(() => {
@@ -274,7 +274,7 @@ export default function ScoreEntryScreen() {
     }
   }, [isEditMode, matchId, user?.id, setCourse, setPlayers, setScoringMode]);
 
-  if (!course || !profile || !user || loading) {
+  if (!course || !profile || (!user && !isDemo) || loading) {
     return (
       <SafeAreaView style={styles.container} edges={['bottom']}>
         <View style={styles.center}>
@@ -335,7 +335,7 @@ export default function ScoreEntryScreen() {
               Enter each player's final total score.
             </Text>
             {allPlayers.map(p => {
-              const label = p.id === user!.id ? 'Me' : (p.display_name ?? p.username);
+              const label = p.id === profile.id ? 'Me' : (p.display_name ?? p.username);
               const val = quickTotals[p.id] ?? '';
               const num = parseInt(val, 10);
               const rel = !isNaN(num) ? num - course.total_par : null;
@@ -403,7 +403,7 @@ export default function ScoreEntryScreen() {
               {allPlayers.map(p => (
                 <View key={p.id} style={{ width: playerW, alignItems: 'center' }}>
                   <Text style={styles.headerText} numberOfLines={1}>
-                    {p.id === user.id ? 'Me' : (p.display_name ?? p.username)}
+                    {p.id === profile.id ? 'Me' : (p.display_name ?? p.username)}
                   </Text>
                 </View>
               ))}
@@ -513,11 +513,16 @@ export default function ScoreEntryScreen() {
       </View>
 
       <View style={styles.footer}>
+        {isDemo && (
+          <Text style={styles.demoNotice}>
+            Sign up for a free account to save matches.
+          </Text>
+        )}
         <Button
           mode="contained"
           onPress={handleSave}
           loading={saving}
-          disabled={saving || loading}
+          disabled={saving || loading || isDemo}
           contentStyle={styles.saveContent}
           icon={isEditMode ? "pencil" : "content-save"}
         >
@@ -572,6 +577,7 @@ const styles = StyleSheet.create({
 
   footer: { padding: 16, backgroundColor: '#FFFFFF', borderTopWidth: 1, borderTopColor: '#DCE9DC' },
   saveContent: { paddingVertical: 6 },
+  demoNotice: { textAlign: 'center', color: '#6B9B6E', fontSize: 12, marginBottom: 8 },
 
   // Quick mode
   quickContainer: { padding: 16, gap: 12 },
